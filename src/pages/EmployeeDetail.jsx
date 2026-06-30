@@ -5,15 +5,6 @@ import { useSelector } from "react-redux";
 function EmployeeDetail() {
   const { id } = useParams();
 
-  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
-
-  const isAdmin =
-    currentUser?.name === "admin" && currentUser?.password === "admin";
-
-  if (!isAdmin) {
-    return <h1>Access Denied</h1>;
-  }
-
   const employees = useSelector((state) => state.employee.employees);
 
   const singleEmployee = employees.find(

@@ -1,22 +1,21 @@
 import React from "react";
-import { Link,useNavigate} from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { logout } from "../features/auth/authSlice";
 
 function Navbar() {
   const dispatch = useDispatch();
-  const navigate=useNavigate()
+  const navigate = useNavigate();
 
   const currentUser = useSelector((state) => state.auth.currentUser);
 
   const isAdmin =
-    currentUser?.name === "admin" &&
-    currentUser?.password === "admin";
+    currentUser?.name === "admin" && currentUser?.password === "admin";
 
   const handleLogout = () => {
     dispatch(logout());
     localStorage.removeItem("currentUser");
-    navigate('/login')
+    navigate("/login");
   };
 
   return (
@@ -25,14 +24,21 @@ function Navbar() {
         Dashboard
       </Link>
 
+      {/* Everyone can see Employee List */}
+      <Link to="/employee" className="hover:text-blue-400">
+        Employee List
+      </Link>
+
+      {/* Everyone can see Task List */}
+      <Link to="/task" className="hover:text-blue-400">
+        Task List
+      </Link>
+
+      {/* Admin Only */}
       {isAdmin && (
         <>
           <Link to="/add-employee" className="hover:text-blue-400">
             Add Employee
-          </Link>
-
-          <Link to="/employee" className="hover:text-blue-400">
-            Employee List
           </Link>
 
           <Link to="/add-task" className="hover:text-blue-400">
@@ -41,24 +47,14 @@ function Navbar() {
         </>
       )}
 
-      <Link to="/task" className="hover:text-blue-400">
-        Task List
-      </Link>
-
       <div className="ml-auto">
         {!currentUser ? (
           <>
-            <Link
-              to="/login"
-              className="mr-4 hover:text-blue-400"
-            >
+            <Link to="/login" className="mr-4 hover:text-blue-400">
               Login
             </Link>
 
-            <Link
-              to="/register"
-              className="hover:text-blue-400"
-            >
+            <Link to="/register" className="hover:text-blue-400">
               Register
             </Link>
           </>

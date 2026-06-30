@@ -1,5 +1,4 @@
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
 import { addTasks } from "../features/tasks/tasksSlice";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -10,18 +9,26 @@ function AddTasks() {
 
   const dispatch = useDispatch();
 
-  const reduxEmployees = useSelector(
-    (state) => state.employee.employees
-  );
+  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
 
-  const users =
-    JSON.parse(localStorage.getItem("users")) || [];
+  const isAdmin =
+    currentUser?.name === "admin" && currentUser?.password === "admin";
+
+  // Only Admin can access this page
+  if (!isAdmin) {
+    return (
+      <h1 className="text-center text-3xl font-bold mt-10">Access Denied</h1>
+    );
+  }
+
+  const reduxEmployees = useSelector((state) => state.employee.employees);
+
+  const users = JSON.parse(localStorage.getItem("users")) || [];
 
   const merged = [...users, ...reduxEmployees];
 
   const uniqueEmployees = merged.filter(
-    (emp, index, self) =>
-      index === self.findIndex((e) => e.name === emp.name)
+    (emp, index, self) => index === self.findIndex((e) => e.name === emp.name),
   );
 
   const handleSubmit = (e) => {
@@ -51,57 +58,46 @@ function AddTasks() {
           Add Task
         </h1>
 
-        <form
-          onSubmit={handleSubmit}
-          className="flex flex-col gap-4"
-        >
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div>
-            <label className="block mb-2 font-medium">
-              Title
-            </label>
+            <label className="block mb-2 font-medium">Title</label>
 
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg p-3"
               placeholder="Enter task title"
               required
             />
           </div>
 
           <div>
-            <label className="block mb-2 font-medium">
-              Description
-            </label>
+            <label className="block mb-2 font-medium">Description</label>
 
             <textarea
               value={des}
               onChange={(e) => setDes(e.target.value)}
               rows="4"
-              className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg p-3"
               placeholder="Enter task description"
               required
             />
           </div>
 
           <div>
-            <label className="block mb-2 font-medium">
-              Assign Employee
-            </label>
+            <label className="block mb-2 font-medium">Assign Employee</label>
 
             <select
               value={assignemp}
               onChange={(e) => setAssignemp(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-lg p-3"
+              required
             >
               <option value="">Select Employee</option>
 
               {uniqueEmployees.map((emp) => (
-                <option
-                  key={emp.id || emp.name}
-                  value={emp.name}
-                >
+                <option key={emp.id || emp.name} value={emp.name}>
                   {emp.name}
                   {emp.dept ? ` - ${emp.dept}` : ""}
                 </option>
@@ -111,7 +107,7 @@ function AddTasks() {
 
           <button
             type="submit"
-            className="bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-all duration-300"
+            className="bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700"
           >
             Add Task
           </button>
